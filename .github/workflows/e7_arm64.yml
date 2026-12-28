@@ -1,0 +1,31 @@
+name: E7 v2 edge cost (ARM64)
+on:
+  workflow_dispatch:
+jobs:
+  e7:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y libsndfile1
+      - name: Python packages (CPU only)
+        run: |
+          pip install --upgrade pip
+          pip install torch torchaudio
+          pip install transformers sentence-transformers speechbrain soundfile cryptography psutil scipy huggingface_hub nnAudio
+      - name: Hardware
+        run: lscpu | head -20; free -g; nproc
+      - name: E7 v2 (setup online, then measurement offline in an isolated network namespace)
+        run: set -o pipefail; python e7_edge_cost_v2.py --platform github-arm64-v2 --threads 4 --generators 2>&1 | tee e7_log_github-arm64-v2.txt
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e7v2_results_github_arm64
+          path: |
+            e7_results/
+            e7_log_github-arm64-v2.txt
