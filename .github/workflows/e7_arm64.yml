@@ -19,6 +19,12 @@ jobs:
           pip install transformers sentence-transformers speechbrain soundfile cryptography psutil scipy huggingface_hub nnAudio
       - name: Hardware
         run: lscpu | head -20; free -g; nproc
+      - name: Find the script (any name starting with e7_edge_cost_v2)
+        run: |
+          ls -la
+          f=$(ls e7_edge_cost_v2*.py | head -1)
+          echo "script found: $f"
+          if [ "$f" != "e7_edge_cost_v2.py" ]; then cp "$f" e7_edge_cost_v2.py; fi
       - name: E7 v2 (setup online, then measurement offline in an isolated network namespace)
         run: set -o pipefail; python e7_edge_cost_v2.py --platform github-arm64-v2 --threads 4 --generators 2>&1 | tee e7_log_github-arm64-v2.txt
       - name: Upload results
